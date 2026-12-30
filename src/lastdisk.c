@@ -237,32 +237,40 @@ const char *lastdisk_recent(int index)
 
 void lastdisk_display_name(const char *filename, char *buf, int size)
 {
-	char dir[OSD_MAX_FILENAME];
-	char file[OSD_MAX_FILENAME];
-
-	if (osd_path_split(filename, dir, file, OSD_MAX_FILENAME) == FALSE) {
-		strncpy(file, filename, sizeof(file) - 1);
-		file[sizeof(file) - 1] = '\0';
-	}
-
 #ifdef _WIN32
-	/* メニューのフォントは日本語のみ。日本語以外の Windows では、
-	   ファイル名の ASCII 以外の文字が文字化けするので ? にする */
-	if (GetACP() != 932) {
-		char *s = file, *d = file;
-		while (*s) {
-			if (IsDBCSLeadByte((BYTE)*s) && s[1]) {
-				*d++ = '?';
-				s += 2;
-			} else {
-				*d++ = ((unsigned char)*s < 0x80) ? *s : '?';
-				s++;
+	/* 区切り文字と同じコードを 2 バイト目に含む文字があるので、
+	   Windows の文字コードにあわせて 1 文字ずつ調べる */
+	int is_japanese = (GetACP() == 932);
+	const char *s = filename;
+	int len = 0;
+
+	while (*s) {
+		int bytes = (IsDBCSLeadByte((BYTE)*s) && s[1]) ? 2 : 1;
+
+		if (bytes == 1 && (*s == '\\' || *s == '/')) {
+			len = 0;
+
+		} else if (is_japanese || (bytes == 1 && (unsigned char)*s < 0x80)) {
+			if (len + bytes < size) {
+				memcpy(&buf[len], s, bytes);
+				len += bytes;
+			}
+
+		} else {
+			/* メニューのフォントは日本語のみ。日本語以外の Windows では、
+			   ASCII 以外の文字が文字化けするので ? にする */
+			if (len + 1 < size) {
+				buf[len++] = '?';
 			}
 		}
-		*d = '\0';
+		s += bytes;
 	}
-#endif
+	buf[len] = '\0';
 
-	strncpy(buf, file, size - 1);
+#else
+	const char *s = strrchr(filename, '/');
+
+	strncpy(buf, (s) ? s + 1 : filename, size - 1);
 	buf[size - 1] = '\0';
+#endif
 }
