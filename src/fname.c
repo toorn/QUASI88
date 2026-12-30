@@ -6,6 +6,7 @@
 
 #include "quasi88.h"
 #include "fname.h"
+#include "lastdisk.h"
 #include "getconf.h"
 #include "menu.h"
 #include "pc88main.h"
@@ -173,6 +174,15 @@ void imagefile_all_open(int stateload)
 	}
 	if (err1) {
 		memset(file_disk[ 1 ], 0, QUASI88_MAX_FILENAME);
+	}
+
+
+	/* 最近使ったファイルに追加 (ドライブ 1 が先頭になる順番で) */
+	if (file_disk[1][0]) {
+		lastdisk_opened(file_disk[1]);
+	}
+	if (file_disk[0][0]) {
+		lastdisk_opened(file_disk[0]);
 	}
 
 

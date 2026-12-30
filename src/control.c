@@ -7,6 +7,7 @@
 
 #include "quasi88.h"
 #include "fname.h"
+#include "lastdisk.h"
 #include "debug.h"
 
 #include "pc88main.h"
@@ -528,6 +529,7 @@ int quasi88_disk_insert(int drv, const char *filename, int image, int ro)
 
 			strcpy(file_disk[ drv ], filename);
 			readonly_disk[ drv ] = ro;
+			lastdisk_opened(filename);
 
 			if (filename_synchronize) {
 				filename_init_state(TRUE);

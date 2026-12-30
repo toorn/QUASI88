@@ -23,6 +23,7 @@
 
 #include "quasi88.h"
 #include "fname.h"
+#include "lastdisk.h"
 #include "debug.h"
 
 #include "pc88main.h"
@@ -205,6 +206,7 @@ static void quasi88_stop_core(void)
 						key_record_playback_exit();
 						pc88main_term();
 						pc88sub_term();
+						lastdisk_save();
 						imagefile_all_close();
 						xmame_sound_stop();
 					}

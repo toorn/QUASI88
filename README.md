@@ -41,6 +41,15 @@ QUASI88 emulates various components of the PC-8801:
 *   **Tape**: Load/save functionality (CMT/T88 format).
 *   **Others**: Printer, RS232C (output to file), PCG-8100.
 
+## Disk Picker (this fork)
+
+*   **F10** (or the arrow beside the drive icons on the toolbar) opens the disk picker. The game is paused, not reset.
+    *   `1`-`9` insert that disk image and close, `0` empties the drive, `Tab` switches between Drive 1 and 2, `Esc` cancels.
+    *   Arrow keys + `Enter`, or the mouse, also work. Use them for the 10th image and later.
+    *   `A`-`E` open a recently used disk image file.
+*   The disks in both drives are remembered in `LASTDISK.ini` (next to `QUASI88.ini`) and inserted again at the next start. Disks given on the command line or by `-diskimage` take priority. `-noconfig` disables this.
+*   To move the picker to another key, put e.g. `-f9 SELECT-DISK` and `-f10 FUNC` in `QUASI88.ini`.
+
 ## Supported Platforms
 
 *   **macOS**: Universal Binary (Apple Silicon & Intel), Standalone `.dmg`.

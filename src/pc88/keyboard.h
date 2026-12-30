@@ -66,6 +66,7 @@ enum {									/* ファンクションキーの機能
 	FN_NUM_KEY,
 	FN_PREV_KEY,
 	FN_NEXT_KEY,
+	FN_SELECT_DISK,
 	FN_end
 
 	/* この値はステートファイルに記録されてしまう。ということは、この値を

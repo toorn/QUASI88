@@ -66,6 +66,7 @@ static const t_menudata data_key_fkey_fn[] = {
 	{ { "MAX-BOOST   : Invalid",					"MAX-BOOST   : 無効",							},  FN_MAX_BOOST,	},
 	{ { "STATUS      : Display status",				"STATUS      : ステータス表示のオン／オフ",		},  FN_STATUS,		},
 	{ { "MENU        : Go Menu-Mode",				"MENU        : メニュー",						},  FN_MENU,		},
+	{ { "SELECT-DISK : Select Disk Image",			"SELECT-DISK : ディスク選択",					},  FN_SELECT_DISK,	},
 };
 
 

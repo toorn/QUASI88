@@ -14,6 +14,7 @@
 #include "debug.h"
 #include "initval.h"
 #include "getconf.h"
+#include "lastdisk.h"
 #include "event.h"
 
 #include "pc88main.h"
@@ -71,6 +72,7 @@ static const struct {
 	{ FN_CAPS,        "CAPS",        },
 	{ FN_STATUS,      "STATUS",      },
 	{ FN_MENU,        "MENU",        },
+	{ FN_SELECT_DISK, "SELECT-DISK", },
 };
 
 
@@ -1378,6 +1380,7 @@ int config_init(int argc,
 				FILE *(*osd_output_file)(void))
 {
 	int  i, step;
+	int  last_readonly[NR_DRIVE] = { FALSE, FALSE };
 	char *fname;
 
 	if (argv && argv[0]) {
@@ -1459,6 +1462,8 @@ int config_init(int argc,
 
 
 	/* 設定ファイル処理                     */
+	/*      ディスクの指定がなければ、共通設定ファイルの解析後に  */
+	/*      前回のディスクをセットする                            */
 	/*      step 0 : 共通設定ファイルを解析 */
 	/*      step 1 : 個別設定ファイルを解析 */
 
@@ -1480,12 +1485,20 @@ int config_init(int argc,
 		} else { /* step == 1 */
 
 			if (resume_flag) {
+				if (load_config) {
+					lastdisk_init(FALSE, last_readonly);
+				}
 				continue;
 			}
 
 			if (load_config == FALSE) {
 				continue;
 			}
+
+			lastdisk_init((config_image.d[DRIVE_1] == NULL &&
+						   config_image.d[DRIVE_2] == NULL &&
+						   config_image.t[CLOAD]   == NULL) ? TRUE : FALSE,
+						  last_readonly);
 
 			/* 個別設定ファイルのファイル名 (ディスク or テープ名) */
 			if (config_image.d[DRIVE_1]) {
@@ -1537,7 +1550,7 @@ int config_init(int argc,
 
 	for (i = 0; i < NR_DRIVE; i++) {
 		config_image.n[i] --; /* イメージ番号は 1減ずる(0..にする) */
-		config_image.ro[i] = menu_readonly;
+		config_image.ro[i] = (menu_readonly || last_readonly[i]) ? TRUE : FALSE;
 	}
 
 
@@ -1735,7 +1748,9 @@ static int save_key_sub(int type,
 	for (key = 0; key < nr_table; key++) {
 		if (strcmp(op->name, table[key].name) == 0) {
 
-			if (*table[key].work) {
+			/* f10 は初期値が SELECT-DISK なので、機能なし(FUNC)も保存する */
+			if (*table[key].work ||
+				(type == 0 && table[key].work == &function_f[10])) {
 
 				if (type == 0) {
 					/* ファンクションキーのみ */

@@ -119,7 +119,7 @@ int function_f[ 1 + 20 ] =				/* ファンクションキーの機能 */
 {
 	FN_FUNC,	/* [0] はダミー */
 	FN_FUNC,	FN_FUNC,	FN_FUNC,	FN_FUNC,	FN_FUNC,	/* 未使用   */
-	FN_FUNC,	FN_FUNC,	FN_FUNC,	FN_FUNC,	FN_FUNC,	/* f6 ..f10 */
+	FN_FUNC,	FN_FUNC,	FN_FUNC,	FN_FUNC,	FN_SELECT_DISK,	/* f6 ..f10 */
 	FN_FUNC,	FN_FUNC,	FN_FUNC,	FN_FUNC,	FN_FUNC,	/* 未使用   */
 	FN_FUNC,	FN_FUNC,	FN_FUNC,	FN_FUNC,	FN_FUNC,	/* 未使用   */
 };
@@ -1995,6 +1995,12 @@ static int do_func(int func, int on)
 #endif
 		}
 		return 0;
+	case FN_SELECT_DISK:
+		/* ディスク選択 */
+		if (on) {
+			quasi88_askselectdisk();
+		}
+		return 0;
 	case FN_MENU:
 		/* メニューモード */
 		if (on) {
@@ -2624,8 +2630,23 @@ int statesave_keyboard(void)
 	return TRUE;
 }
 
+/* ディスク選択キーは QUASI88 の操作であり、エミュレーションの状態ではない。
+   割り当てのないステートファイルを読み込んでも、使えなくならないようにする */
+static void keep_select_disk_key(const int old_function[])
+{
+	int i;
+	for (i = 6; i <= 10; i++) {
+		if (old_function[i] == FN_SELECT_DISK && function_f[i] == FN_FUNC) {
+			function_f[i] = FN_SELECT_DISK;
+		}
+	}
+}
+
 int stateload_keyboard(void)
 {
+	int old_function[COUNTOF(function_f)];
+	memcpy(old_function, function_f, sizeof(function_f));
+
 	if (stateload_table(SID, suspend_keyboard_work) != STATE_OK) {
 		return FALSE;
 	}
@@ -2655,6 +2676,8 @@ int stateload_keyboard(void)
 		printf("stateload : Statefile is old. (ver 0.6.0, 1, 2 or 3?)\n");
 	}
 
+	keep_select_disk_key(old_function);
+
 	return TRUE;
 
 
@@ -2669,6 +2692,7 @@ NOT_HAVE_SID2:
 NOT_HAVE_SID3:
 	/* function_f[] を差し替える */
 	function_old2new();
+	keep_select_disk_key(old_function);
 
 
 	return TRUE;

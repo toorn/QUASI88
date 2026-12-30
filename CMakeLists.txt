@@ -77,6 +77,7 @@ set(SOURCES
     ${SRCDIR}/fname.c
     ${SRCDIR}/getconf.c
     ${SRCDIR}/icon.c
+    ${SRCDIR}/lastdisk.c
     ${SRCDIR}/menu.c
     ${SRCDIR}/monitor.c
     ${SRCDIR}/pause.c

@@ -459,10 +459,8 @@ static int sns_askselectdisk(void)
 		quasi88_is_fullmenu() ||
 		quasi88_is_askquit() ||
 		quasi88_is_askselectdisk()) {
-		if (disk_image_exist(DRIVE_1) ||
-			disk_image_exist(DRIVE_2)) {
-			return TRUE;
-		}
+		/* ディスクがなくても、最近使ったファイルを選べる */
+		return TRUE;
 	}
 	return FALSE;
 }

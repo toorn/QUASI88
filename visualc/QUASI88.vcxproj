@@ -24,6 +24,7 @@
     <ClCompile Include="..\src\debug.c" />
     <ClCompile Include="..\src\emu.c" />
     <ClCompile Include="..\src\fname.c" />
+    <ClCompile Include="..\src\lastdisk.c" />
     <ClCompile Include="..\src\getconf.c" />
     <ClCompile Include="..\src\icon.c" />
     <ClCompile Include="..\src\menu.c" />

@@ -77,6 +77,19 @@ void q8tk_event_key_on(int code)
 	if (! get_drag_widget()) {
 		/* ドラッグ中じゃない */
 
+		/* TAB がアクセラレーターキーなら、フォーカス移動より優先する */
+		if (code == Q8TK_KEY_TAB &&
+			window_layer_level >= MIN_WINDOW_LAYER &&
+			window_layer[ window_layer_level ]->stat.window.accel) {
+			w = window_layer[ window_layer_level ]->stat.window.accel->child;
+			for (; w; w = w->next) {
+				if (w->stat.accel.key == code) {
+					widget_signal_do(w->stat.accel.widget, w->name);
+					return;
+				}
+			}
+		}
+
 		w = get_focus_widget();
 
 		switch (code) {

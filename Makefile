@@ -437,6 +437,7 @@ OBJECT +=	\
 		debug.o					\
 		emu.o					\
 		fname.o					\
+		lastdisk.o				\
 		getconf.o				\
 		icon.o					\
 		menu.o					\
